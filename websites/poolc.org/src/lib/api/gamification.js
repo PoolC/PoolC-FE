@@ -18,3 +18,6 @@ export const grantPokemon = ({ loginID, collectibleId, shiny, reason }) => clien
 export const getPokemonGrantHistory = () => client.get('/gamification/admin/pokemon-grants');
 export const grantBalls = ({ loginID, ballType, amount, reason }) => client.post('/gamification/admin/ball-grants', { loginID, ballType, amount, reason });
 export const getBallGrantHistory = () => client.get('/gamification/admin/ball-grants');
+export const getCardPackBalance = () => client.get('/gamification/me/card-packs');
+export const getPokemonCards = () => client.get('/gamification/me/cards');
+export const openPokemonCardPack = () => client.post('/gamification/me/card-packs/open');

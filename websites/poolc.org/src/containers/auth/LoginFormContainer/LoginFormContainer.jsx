@@ -29,14 +29,18 @@ const LoginFormContainer = ({ history }) => {
 
   useEffect(() => {
     if (status === 'FAILURE' && authError) {
-      if (authError.response.status === 403) {
-        setMessage(authError.response.data.message);
+      const response = authError.response;
+      if (response?.status === 403) {
+        const responseMessage = typeof response.data === 'string' ? response.data : response.data?.message;
+        setMessage(responseMessage || '로그인할 수 없습니다. 아이디와 비밀번호, 계정 승인 상태를 확인해주세요.');
         handleModalOpen();
         dispatch(initLogin());
         return;
       }
 
-      setMessage('로그인에 실패하였습니다.');
+      setMessage(response?.status === 401
+        ? '인증에 실패했습니다. 다시 로그인해주세요.'
+        : '로그인에 실패했습니다. 잠시 후 다시 시도해주세요.');
       handleModalOpen();
       dispatch(initLogin());
       return;
