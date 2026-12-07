@@ -1,10 +1,11 @@
 import { Tabs } from 'antd';
+import type { ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { media } from '~/styles/responsive';
 
 type SectionTabItem = {
   key: string;
-  label: string;
+  label: ReactNode;
 };
 
 type SectionTabsProps = {

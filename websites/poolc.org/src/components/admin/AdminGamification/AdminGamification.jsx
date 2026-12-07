@@ -18,6 +18,9 @@ export default function AdminGamification() {
   const [run, setRun] = useState(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
+  const [cardImageRun, setCardImageRun] = useState(null);
+  const [cardImageLoading, setCardImageLoading] = useState(true);
+  const [cardImageStarting, setCardImageStarting] = useState(false);
   const [members, setMembers] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [history, setHistory] = useState([]);
@@ -55,6 +58,21 @@ export default function AdminGamification() {
     loadLatest();
   }, []);
 
+  const loadLatestCardImageSync = async () => {
+    try {
+      const response = await gameAPI.getLatestCardImageSync();
+      setCardImageRun(response.status === 204 ? null : response.data);
+    } catch (error) {
+      if (error.response?.status !== 404) message.error('카드 동기화 상태를 불러오지 못했습니다.');
+    } finally {
+      setCardImageLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadLatestCardImageSync();
+  }, []);
+
   useEffect(() => {
     if (!canGrant) return undefined;
     let active = true;
@@ -78,6 +96,12 @@ export default function AdminGamification() {
     return () => window.clearInterval(timer);
   }, [run?.status]);
 
+  useEffect(() => {
+    if (cardImageRun?.status !== 'RUNNING') return undefined;
+    const timer = window.setInterval(loadLatestCardImageSync, 3000);
+    return () => window.clearInterval(timer);
+  }, [cardImageRun?.status]);
+
   const startSync = async () => {
     setStarting(true);
     try {
@@ -88,6 +112,19 @@ export default function AdminGamification() {
       message.error(error.response?.data?.message ?? '도감 동기화를 시작하지 못했습니다.');
     } finally {
       setStarting(false);
+    }
+  };
+
+  const startCardImageSync = async () => {
+    setCardImageStarting(true);
+    try {
+      const response = await gameAPI.startCardImageSync();
+      setCardImageRun(response.data);
+      message.success('카드 이미지 동기화를 시작했습니다.');
+    } catch (error) {
+      message.error(error.response?.data?.message ?? '카드 이미지 동기화를 시작하지 못했습니다.');
+    } finally {
+      setCardImageStarting(false);
     }
   };
 
@@ -250,6 +287,26 @@ export default function AdminGamification() {
           {run.message && <Typography.Text type="danger">{run.message}</Typography.Text>}
         </div>
       )}
+      <section className={styles.cardSyncSection}>
+        <div className={styles.cardSyncHeader}>
+          <div>
+            <h3 className={styles.cardSyncTitle}>카드 이미지 동기화</h3>
+            <p className={styles.description}>TCGdex 카드 이미지를 MinIO에 저장해 카드팩 결과에서 빠르게 불러옵니다.</p>
+          </div>
+          <ActionButton className={styles.syncButton} disabled={cardImageStarting || cardImageRun?.status === 'RUNNING'} onClick={startCardImageSync}>
+            {cardImageStarting ? '시작 중…' : '카드 동기화'}
+          </ActionButton>
+        </div>
+        {cardImageLoading ? <Spin /> : !cardImageRun ? <div className={styles.emptyState}>아직 카드 이미지를 동기화하지 않았습니다.</div> : (
+          <div className={styles.status}>
+            <div><span>상태</span><Tag color={cardImageRun.status === 'COMPLETED' ? 'green' : cardImageRun.status === 'FAILED' ? 'red' : 'blue'}>{cardImageRun.status}</Tag></div>
+            <div><span>처리한 이미지</span><strong>{cardImageRun.processedCount.toLocaleString()} / {cardImageRun.totalCount.toLocaleString()}장</strong></div>
+            <div><span>시작</span><strong>{new Date(cardImageRun.startedAt).toLocaleString()}</strong></div>
+            {cardImageRun.completedAt && <div><span>완료</span><strong>{new Date(cardImageRun.completedAt).toLocaleString()}</strong></div>}
+            {cardImageRun.message && <Typography.Text type="danger">{cardImageRun.message}</Typography.Text>}
+          </div>
+        )}
+      </section>
     </WhiteNarrowBlock>
   );
 }
@@ -267,6 +324,9 @@ const useStyles = createStyles(({ css }) => ({
   title: css`margin:0; color:#4c3722; font-size:1.75rem; font-weight:800; line-height:1.25;`,
   description: css`margin:8px 0 0; color:#827971; font-size:.85rem; line-height:1.45;`,
   syncButton: css`margin:0;`,
+  cardSyncSection: css`width:100%;margin-top:28px;padding-top:24px;border-top:1px solid #e5f0ed;`,
+  cardSyncHeader: css`display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px;@media(max-width:767px){align-items:stretch;flex-direction:column;}`,
+  cardSyncTitle: css`margin:0;color:#4c3722;font-size:1.1rem;font-weight:800;`,
   emptyState: css`width:100%; padding:42px 20px; border:1px solid rgba(76,55,34,.12); border-radius:8px; color:#827971; font-size:.9rem; text-align:center; box-sizing:border-box;`,
   status: css`display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:1px; overflow:hidden; border:1px solid #e5f0ed; border-radius:8px; background:#e5f0ed; > div{display:flex; flex-direction:column; gap:8px; min-height:96px; padding:16px; background:#fff;} span{font-size:.8rem; color:#7b736a;} strong{color:#4c3722;} @media (max-width: 767px){grid-template-columns:1fr;}`,
 }));

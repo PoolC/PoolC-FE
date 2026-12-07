@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { Link } from 'react-router-dom';
 import colors from '../../lib/styles/colors';
 
-export const RecentNoticeBlock = styled.div`
+export const RecentSeminarBlock = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -19,7 +19,7 @@ export const StyledLink = styled(Link)`
   gap: 10px;
 `;
 
-export const NoticeContainerTitle = styled.h3`
+export const SeminarContainerTitle = styled.h3`
   padding-left: 20px;
   width: 90%;
   margin-bottom: 30px;
@@ -27,12 +27,12 @@ export const NoticeContainerTitle = styled.h3`
   font-weight: 700;
 `;
 
-export const MainNoticeContents = styled.div`
+export const MainSeminarContents = styled.div`
   display: flex;
   width: 90%;
 `;
 
-export const RecentNoticeList = styled.ul`
+export const RecentSeminarList = styled.ul`
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -41,7 +41,7 @@ export const RecentNoticeList = styled.ul`
   padding: 0;
 `;
 
-export const RecentNoticeItem = styled.li`
+export const RecentSeminarItem = styled.li`
   padding: 10px 10px;
   display: flex;
   width: 96%;
@@ -58,7 +58,7 @@ export const RecentNoticeItem = styled.li`
   }
 `;
 
-export const RecentNoticeCardTitle = styled.p`
+export const RecentSeminarCardTitle = styled.p`
   flex: 2;
   font-weight: 500;
   cursor: pointer;
@@ -68,7 +68,7 @@ export const RecentNoticeCardTitle = styled.p`
   }
 `;
 
-export const RecentNoticeCardDate = styled.p`
+export const RecentSeminarCardDate = styled.p`
   display: flex;
   flex: 1;
   justify-content: flex-end;

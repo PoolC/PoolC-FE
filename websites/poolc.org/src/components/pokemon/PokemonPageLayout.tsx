@@ -19,9 +19,10 @@ export function PokemonSectionTabs() {
   const location = useLocation();
   const history = useHistory();
   const { styles } = useStyles();
+  const isPokemonRoute = location.pathname.startsWith(`/${MENU.POKEMON}/`);
 
   // The collection page is also reused under My Page; keep that route's layout intact.
-  if (!location.pathname.startsWith(`/${MENU.POKEMON}/`)) return null;
+  if (!isPokemonRoute) return null;
 
   const activeKey = location.pathname.split('/')[2];
   return <SectionTabs

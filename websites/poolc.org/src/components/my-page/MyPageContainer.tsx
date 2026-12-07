@@ -1,7 +1,7 @@
-import { Avatar, Button, Empty, List, Modal, Select, Space, Switch, Tooltip, Typography } from 'antd';
+import { Avatar, Button, Empty, Modal, Select, Space, Switch, Tooltip, Typography } from 'antd';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { AppstoreOutlined, ArrowRightOutlined, DownOutlined, EditOutlined, MessageOutlined, StarOutlined, UpOutlined, UserOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, DownOutlined, EditOutlined, LockOutlined, UpOutlined } from '@ant-design/icons';
 import { createStyles } from 'antd-style';
 import { useEffect, useState } from 'react';
 import { MemberControllerService, MyActivityDetailResponse, MyActivitySummaryResponse, queryKey, useAppSuspenseQueries } from '~/lib/api-v2';
@@ -10,6 +10,7 @@ import { MEMBER_ROLE } from '~/constants/memberRoles';
 import { getProfileImageUrl } from '~/lib/utils/getProfileImageUrl';
 import pokedexDeviceImage from '~/assets/images/pokedex-device.webp';
 import pokeballImage from '~/assets/images/pokeball.png';
+import cardPackImage from '~/assets/images/pokemon-card-back.jpg';
 import * as gameAPI from '~/lib/api/gamification';
 import * as infoAPI from '~/lib/api/info';
 import { loadUser } from '~/modules/auth';
@@ -24,6 +25,11 @@ type GameSummary = {
   shinyCatalogCount: number;
   normalCatalogCount: number;
   shinyDrawStatus: 'AVAILABLE' | 'NEEDS_NORMAL' | 'COMPLETE';
+};
+
+type CardCollectionSummary = {
+  ownedTotal: number;
+  catalogTotal: number;
 };
 
 type FeaturedCollectible = {
@@ -71,8 +77,6 @@ const ACTIVITY_EXEMPTION_LABELS: Record<string, string> = {
   [MEMBER_ROLE.INACTIVE]: '한 학기 비활동 면제',
 };
 
-const shinyCatalogImage = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/25.png';
-
 const getMyActivitySummary = async (): Promise<MyActivitySummaryResponse> => {
   try {
     return await MemberControllerService.getMyActivitySummaryUsingGet();
@@ -110,6 +114,7 @@ export default function MyPageContainer() {
   const message = useMessage();
   const [expandedActivitySections, setExpandedActivitySections] = useState<Record<string, boolean>>({});
   const [gameSummary, setGameSummary] = useState<GameSummary | null>(null);
+  const [cardCollectionSummary, setCardCollectionSummary] = useState<CardCollectionSummary | null>(null);
   const [featuredCollectible, setFeaturedCollectible] = useState<FeaturedCollectible | null>(null);
   const [featuredModalOpen, setFeaturedModalOpen] = useState(false);
   const [ownedCollectibles, setOwnedCollectibles] = useState<OwnedCollectible[]>([]);
@@ -136,41 +141,6 @@ export default function MyPageContainer() {
   const memberRole = me.role ?? MEMBER_ROLE.PUBLIC;
   const canAccessPokemon = isAuthorizedRole(memberRole);
 
-  const listData: {
-    title: string;
-    icon: JSX.Element;
-    link?: string;
-    onClick?: () => void;
-  }[] = [
-    {
-      title: '회원 정보 수정',
-      icon: <UserOutlined size={24} />,
-      link: '/my-info',
-    },
-    ...(canAccessPokemon
-      ? [{
-          title: '도감',
-          icon: <AppstoreOutlined size={24} />,
-          link: `/${MENU.MY_PAGE}/${MENU.MY_PAGE_COLLECTION}`,
-        }]
-      : []),
-    {
-      title: '내가 쓴 글',
-      icon: <EditOutlined size={24} />,
-      link: `/${MENU.MY_PAGE}/${MENU.MY_PAGE_MY_POSTS}`,
-    },
-    {
-      title: '내가 스크랩한 글',
-      icon: <StarOutlined size={24} />,
-      link: `/${MENU.MY_PAGE}/${MENU.MY_PAGE_MY_SCRAPS}`,
-    },
-    {
-      title: '쪽지',
-      icon: <MessageOutlined size={24} />,
-      link: `/${MENU.MESSAGE}`,
-    },
-  ];
-
   useEffect(() => {
     if (!canAccessPokemon) return undefined;
 
@@ -178,7 +148,23 @@ export default function MyPageContainer() {
 
     gameAPI.getGameSummary()
       .then((response) => {
-        if (active) setGameSummary(response.data);
+        const summary = response.data as GameSummary;
+        if (active) setGameSummary(summary);
+        const dexComplete = summary.totalCatalogCount > 0 && summary.normalCatalogCount >= summary.totalCatalogCount;
+        if (active && dexComplete) {
+          gameAPI.getPokemonCards({ offset: 0, limit: 1, ownedOnly: true })
+            .then((cardResponse) => {
+              if (active) {
+                setCardCollectionSummary({
+                  ownedTotal: cardResponse.data.ownedTotal ?? 0,
+                  catalogTotal: cardResponse.data.catalogTotal ?? 0,
+                });
+              }
+            })
+            .catch(() => {});
+        } else if (active) {
+          setCardCollectionSummary(null);
+        }
       })
       .catch(() => {});
 
@@ -305,16 +291,21 @@ export default function MyPageContainer() {
   ];
   const collectedCount = gameSummary?.normalCatalogCount ?? 0;
   const totalCatalogCount = gameSummary?.totalCatalogCount ?? 0;
+  const pokemonDexComplete = totalCatalogCount > 0 && collectedCount >= totalCatalogCount;
+  const cardDexLocked = gameSummary !== null && !pokemonDexComplete;
   return (
     <Space direction="vertical" className={cx(styles.fullWidth, styles.pageContent)} size={32}>
       <section className={styles.profileHeader} aria-labelledby="my-profile-title">
         <Space className={styles.wrapper} size="middle">
           <Avatar size={80} src={getProfileImageUrl(me.profileImageURL)} />
-          <Space direction="vertical">
-            <Space>
+          <Space direction="vertical" size={8}>
+            <Space align="center" size={12}>
               <Typography.Text id="my-profile-title" className={styles.userName}>
                 {me.name}님
               </Typography.Text>
+              <Link to="/my-info" className={styles.profileEditLink}>
+                <EditOutlined className={styles.profileEditIcon} aria-label="회원 정보 수정" />
+              </Link>
             </Space>
             <Typography.Text>{me.introduction}</Typography.Text>
           </Space>
@@ -424,10 +415,11 @@ export default function MyPageContainer() {
               <strong>{collectedCount} <span>/ {totalCatalogCount}종</span></strong>
               <Typography.Text>도감 완성</Typography.Text>
             </div>
-            <div className={styles.collectionStat}>
-              <img className={cx(styles.collectionStatVisual, styles.collectionStatVisualShiny)} src={shinyCatalogImage} alt="이로치 피카츄" />
-              <strong>{gameSummary?.shinyCatalogCount ?? 0}종</strong>
-              <Typography.Text>이로치</Typography.Text>
+            <div className={cx(styles.collectionStat, { [styles.collectionStatLocked]: cardDexLocked })}>
+              <img className={cx(styles.collectionStatVisual, styles.collectionStatVisualPack)} src={cardPackImage} alt="포켓몬 카드" />
+              {cardDexLocked && <LockOutlined className={styles.collectionStatLockIcon} aria-label="잠금" />}
+              <strong>{cardDexLocked ? '잠김' : cardCollectionSummary ? `${cardCollectionSummary.ownedTotal.toLocaleString()} / ${cardCollectionSummary.catalogTotal.toLocaleString()}장` : '—'}</strong>
+              <Typography.Text>포켓몬 카드 도감</Typography.Text>
             </div>
             <div className={styles.collectionStat}>
               <img className={cx(styles.collectionStatVisual, styles.collectionStatVisualPokeball)} src={pokeballImage} alt="일반 포켓볼" />
@@ -481,36 +473,6 @@ export default function MyPageContainer() {
           })()}
         </div>
       </Modal>
-      <Space direction="vertical" size={0} className={styles.wrapper}>
-        <Typography.Title level={5}>나의 메뉴</Typography.Title>
-        <List
-          size="large"
-          className={cx(styles.fullWidth, styles.menuList)}
-          bordered={false}
-          dataSource={listData}
-          renderItem={(item) =>
-            item.link ? (
-              <List.Item onClick={item.onClick}>
-                <Link to={item.link} className={styles.link}>
-                  <div className={styles.linkInner}>
-                    {item.icon}
-                    <Typography.Text>{item.title}</Typography.Text>
-                  </div>
-                  <ArrowRightOutlined className={styles.menuArrow} />
-                </Link>
-              </List.Item>
-            ) : (
-              <List.Item onClick={item.onClick} className={styles.link}>
-                <div className={styles.linkInner}>
-                  {item.icon}
-                  <Typography.Text>{item.title}</Typography.Text>
-                </div>
-                <ArrowRightOutlined className={styles.menuArrow} />
-              </List.Item>
-            )
-          }
-        />
-      </Space>
     </Space>
   );
 }
@@ -745,6 +707,7 @@ const useStyles = createStyles(({ css }) => ({
     }
   `,
   collectionStat: css`
+    position: relative;
     display: flex;
     min-width: 0;
     aspect-ratio: 1;
@@ -823,6 +786,33 @@ const useStyles = createStyles(({ css }) => ({
       background: transparent;
     }
   `,
+  collectionStatLocked: css`
+    > img { filter: grayscale(1); opacity: .48; }
+    > strong, .ant-typography { color: #9aa29e; }
+  `,
+  collectionStatLockIcon: css`
+    position: absolute;
+    top: 34%;
+    left: 50%;
+    z-index: 1;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .88);
+    color: #78847e;
+    font-size: 15px;
+
+    ${media.phone} {
+      top: 50%;
+      left: 28px;
+      width: 24px;
+      height: 24px;
+      font-size: 13px;
+    }
+  `,
   collectionStatVisual: css`
     width: clamp(42px, 5vw, 66px);
     height: clamp(42px, 5vw, 66px);
@@ -851,8 +841,8 @@ const useStyles = createStyles(({ css }) => ({
   collectionStatVisualPokedex: css`
     transform: scale(0.95);
   `,
-  collectionStatVisualShiny: css`
-    transform: scale(1.08);
+  collectionStatVisualPack: css`
+    transform: scale(0.9);
   `,
   collectionStatVisualPokeball: css`
     transform: scale(0.9);
@@ -1149,38 +1139,18 @@ const useStyles = createStyles(({ css }) => ({
       color: #208469;
     }
   `,
-  link: css`
-    display: flex;
-    justify-content: space-between;
+  profileEditLink: css`
+    display: inline-flex;
     align-items: center;
-    width: 100%;
-    text-decoration: inherit;
-    cursor: pointer;
+    width: fit-content;
+    line-height: 1;
   `,
-  linkInner: css`
-    display: flex;
-    align-items: center;
-    gap: 16px;
-
-    .anticon {
-      color: #47be9b;
-    }
+  profileEditIcon: css`
+    color: #47be9b;
+    font-size: 24px;
   `,
   userName: css`
     font-size: 24px;
     font-weight: 700;
-  `,
-  menuList: css`
-    border-top: 1px solid #e9ecef;
-    border-bottom: 1px solid #e9ecef;
-
-    .ant-list-item {
-      min-height: 56px;
-      padding: 0 12px;
-    }
-  `,
-  menuArrow: css`
-    color: #47be9b;
-    font-size: 16px;
   `,
 }));

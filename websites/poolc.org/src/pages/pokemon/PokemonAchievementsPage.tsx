@@ -7,7 +7,7 @@ import { PageContent } from '~/components/common/PageLayout/PageLayout';
 import { WhiteBlock } from '~/styles/common/Block.styles';
 import { useMessage } from '~/hooks/useMessage';
 import * as gameAPI from '~/lib/api/gamification';
-import cardPackBoosterImage from '~/assets/images/card-pack-booster.png';
+import cardPackImage from '~/assets/images/pokemon-card-back.jpg';
 import pokeballImage from '~/assets/images/pokeball.png';
 import { media } from '~/styles/responsive';
 import PokemonPageLayout from '~/components/pokemon/PokemonPageLayout';
@@ -124,7 +124,7 @@ function QuestSection({ quests, claiming, claimingAll, onClaim, styles }: { ques
         <div className={styles.questBody}><div className={styles.questTitle}><h3>{quest.title}</h3><span className={`${styles.questType} ${styles[`questType${quest.type}`]}`}>{QUEST_TYPE_LABELS[quest.type]}</span></div>{isClubWifiQuest && !isCompleted && <p className={styles.clubWifiGuide}>동아리방 Wi-Fi “poolc_5g”에 연결한 뒤 VPN과 iCloud Private Relay를 해제하면 출석할 수 있어요.</p>}{!isCompleted && <div className={styles.questProgress}><Progress percent={percentage} showInfo={false} strokeColor={completed ? '#48b99a' : '#9bbab0'} trailColor="#e7efed" /><strong>{progressLabel}</strong></div>}</div>
         <div className={styles.questActions}>
           <div className={styles.questReward}>
-            {quest.rewardCardPackAmount ? <strong><img className={styles.rewardCardPackIcon} src={cardPackBoosterImage} alt="카드팩" /> × {quest.rewardCardPackAmount}</strong> : null}
+            {quest.rewardCardPackAmount ? <strong><img className={styles.rewardCardPackIcon} src={cardPackImage} alt="카드팩" /> × {quest.rewardCardPackAmount}</strong> : null}
             <strong><img className={styles.rewardBallImage} src={pokeballImage} alt="포켓볼" /> × {quest.rewardAmount}</strong>
           </div>
           {isCompleted ? <span className={styles.completedBadge}><CheckOutlined /> 수령 완료</span> : canClaim && <Button type="primary" loading={claiming === quest.key} disabled={claimingAll} onClick={() => onClaim(quest.key)} icon={<CheckOutlined />}>수령</Button>}
