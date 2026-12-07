@@ -20,9 +20,7 @@ export const updateMemberAdminRemarks = ({ loginID, remarks }) => client.put(`/m
 
 export const updateAdditionalMemberRole = ({ loginID, role, enabled }) => client.put(`/member/additional-role/${loginID}`, { role, enabled });
 
-export const updateMyAdditionalRole = ({ role, enabled }) => client.put('/member/additional-role/me', { role, enabled });
-
-export const updateMemberRoleBySelf = ({ role }) => client.put('/member/role', { role });
+export const withdrawMyMembership = () => client.put('/member/quit/me');
 
 export const getMemberRole = () => client.get('/member/role');
 

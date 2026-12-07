@@ -23,6 +23,7 @@ const MENU = {
   PKS: 'pks',
   POKEMON: 'pokemon',
   POKEMON_COLLECTION: 'collection',
+  POKEMON_CARDS: 'cards',
   POKEMON_ACHIEVEMENTS: 'achievements',
   MY_PAGE: 'my-page',
   MY_PAGE_MY_POSTS: 'my-posts',

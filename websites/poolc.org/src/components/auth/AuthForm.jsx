@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Input as AntdInput, Select } from 'antd';
+import { Input as AntdInput } from 'antd';
 import RegisterModalContainer from '../../containers/auth/RegisterModalContainer/RegisterModalContainer';
 import useInput from '../../hooks/useInput';
 import { emailValidation, idValidation, notEmptyValidation, passwordValidation, phoneNumberValidation, withdrawCheckValidation } from '../../lib/utils/validation';
@@ -10,7 +10,6 @@ import {
   StyledInput,
   StyledLabel,
   StyledLink,
-  StyledSelect,
   SubmitButton,
   Warning,
   WithdrawalButton,
@@ -27,17 +26,17 @@ const textMap = {
 export const Input = ({ valueText, labelText, typeText, nameText, error, onChangeFunc, placeholderText, disabledCondition }) => {
   const message = '형식이 올바르지 않습니다.';
   return (
-    <>
+    <div className="auth-form-field">
       <StyledLabel htmlFor={nameText}>
         {labelText}
         <Warning error={error}>{message}</Warning>
       </StyledLabel>
       <StyledInput value={valueText} type={typeText} name={nameText} id={nameText} disabled={disabledCondition} error={error ? 1 : 0} onChange={onChangeFunc} placeholder={placeholderText} />
-    </>
+    </div>
   );
 };
 
-const AuthForm = ({ type, onSubmit, message, onChangeMessage, modalVisible, handleModalOpen, handleModalClose, userInfo, onUpdateMemberRoleBySelf, onUpdateAdditionalRoleBySelf, roles, onWithdraw }) => {
+const AuthForm = ({ type, onSubmit, message, onChangeMessage, modalVisible, handleModalOpen, handleModalClose, userInfo, onWithdraw }) => {
   const headerText = textMap[type];
 
   const [id, onChangeId, idError] = useInput(userInfo ? userInfo.loginID : '', idValidation);
@@ -48,9 +47,6 @@ const AuthForm = ({ type, onSubmit, message, onChangeMessage, modalVisible, hand
   const [department, onChangeDepartment, departmentError] = useInput(userInfo ? userInfo.department : '', notEmptyValidation);
   const [studentId, onChangeStudentId, studentIdError] = useInput(userInfo ? userInfo.studentID : '', notEmptyValidation);
   const [introduction, onChangeIntroduction, introductionError] = useInput(userInfo ? userInfo.introduction : '', notEmptyValidation);
-
-  const [role, setRole] = useState(userInfo ? (userInfo.baseRole || userInfo.role) : 'MEMBER');
-  const [graduated, setGraduated] = useState(Boolean(userInfo?.additionalRoles?.includes('GRADUATED') || userInfo?.role === 'GRADUATED'));
 
   const [passwordCheck, setPasswordCheck] = useState('');
   const [passwordCheckError, setPasswordError] = useState(false);
@@ -161,14 +157,9 @@ const AuthForm = ({ type, onSubmit, message, onChangeMessage, modalVisible, hand
     }
   };
 
-  const handleUpdateMemberRoleBySelf = (e) => {
-    e.preventDefault();
-    onUpdateMemberRoleBySelf({ role });
-  };
-
   const handleWithdraw = (e) => {
     e.preventDefault();
-    onWithdraw({ role });
+    onWithdraw();
   };
 
   return (
@@ -176,10 +167,10 @@ const AuthForm = ({ type, onSubmit, message, onChangeMessage, modalVisible, hand
       <RegisterModalContainer visible={modalVisible} onConfirm={handleModalClose} onCancel={handleModalClose} message={message} />
       <Block>
         <WhiteBlock>
-          <FormListHeader>
+          <FormListHeader className={type === 'update' ? 'auth-form-update-header' : undefined}>
             <h2 className="form_list_title">{headerText}</h2>
           </FormListHeader>
-          <FormList>
+          <FormList className={type === 'update' ? 'auth-form-update-grid' : undefined}>
             <Input valueText={id} labelText="아이디" typeText="text" nameText="id" error={idError} disabledCondition={type === 'update'} onChangeFunc={onChangeId} placeholderText="영/숫자 4~12자리" />
             <Input valueText={password} labelText="비밀번호" typeText="password" nameText="password" error={passwordError} onChangeFunc={onChangePassword} placeholderText="8자리 이상" />
             {type !== 'login' && (
@@ -235,10 +226,12 @@ const AuthForm = ({ type, onSubmit, message, onChangeMessage, modalVisible, hand
                   disabledCondition={type === 'update'}
                   placeholderText="ex) 2021000000"
                 />
-                <label htmlFor="introduction">자기소개</label>
-                <AntdInput.TextArea value={introduction} name="introduction" id="introduction" cols="30" rows="5" onChange={onChangeIntroduction} placeholder="자기 소개를 적어주세요">
-                  {introduction}
-                </AntdInput.TextArea>
+                <div className="auth-form-field auth-form-field-wide">
+                  <label htmlFor="introduction">자기소개</label>
+                  <AntdInput.TextArea value={introduction} name="introduction" id="introduction" cols="30" rows="5" onChange={onChangeIntroduction} placeholder="자기 소개를 적어주세요">
+                    {introduction}
+                  </AntdInput.TextArea>
+                </div>
               </>
             )}
             <SubmitButton onClick={handleSubmit}>{headerText}</SubmitButton>
@@ -246,46 +239,10 @@ const AuthForm = ({ type, onSubmit, message, onChangeMessage, modalVisible, hand
           {type === 'login' && <StyledLink to={`/${MENU.PASSWORD}`}>비밀번호를 잊어버리셨나요?</StyledLink>}
           {type === 'update' && (
             <>
-              <FormListHeader>
-                <h2 className="form_list_title">회원 상태 변경</h2>
-              </FormListHeader>
-              <FormList>
-                <>
-                  <StyledSelect value={role} onChange={(value) => setRole(value)}>
-                    {roles?.filter((r) => !['TECHNICIAN', 'GRADUATED'].includes(r.name)).map((r) => (
-                      <Select.Option key={r.name} value={r.name}>
-                        {r.description}
-                      </Select.Option>
-                    ))}
-                  </StyledSelect>
-                  {roles?.some((r) => r.name === 'GRADUATED') && (
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: '0.75rem' }}>
-                      <input
-                        type="checkbox"
-                        checked={graduated}
-                        onChange={async (event) => {
-                          const enabled = event.target.checked;
-                          const saved = await onUpdateAdditionalRoleBySelf({ role: 'GRADUATED', enabled });
-                          if (saved) setGraduated(enabled);
-                        }}
-                      />
-                      졸업회원 분류
-                    </label>
-                  )}
-                  <SubmitButton
-                    onClick={(e) => {
-                      handleUpdateMemberRoleBySelf(e);
-                    }}
-                    style={{ marginLeft: '0.5rem' }}
-                  >
-                    회원 상태 수정
-                  </SubmitButton>
-                </>
-              </FormList>
-              <FormListHeader>
+              <FormListHeader className="auth-form-update-header auth-form-section-header">
                 <h2 className="form_list_title">회원 탈퇴</h2>
               </FormListHeader>
-              <FormList>
+              <FormList className={type === 'update' ? 'auth-form-update-section auth-form-withdraw-section' : undefined}>
                 <Input
                   valueText={withdrawCheck}
                   labelText="탈퇴 확인 문구 입력"

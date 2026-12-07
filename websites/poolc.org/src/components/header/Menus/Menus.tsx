@@ -83,11 +83,6 @@ const Menus = ({
       content: 'Members',
     },
     {
-      to: `/${MENU.BOARD}`,
-      visible: true,
-      content: 'Boards',
-    },
-    {
       to: `/${MENU.PROJECTS}`,
       visible: true,
       content: 'Projects',
@@ -98,9 +93,9 @@ const Menus = ({
       content: 'Seminars',
     },
     {
-      to: `/${MENU.POKEMON}/${MENU.POKEMON_ACHIEVEMENTS}`,
+      to: `/${MENU.POKEMON}`,
       visible: isLogin && isAuthorizedRole(role),
-      content: 'Quest',
+      content: 'Pokemon',
     },
     {
       to: `/${MENU.BOOKS}`,

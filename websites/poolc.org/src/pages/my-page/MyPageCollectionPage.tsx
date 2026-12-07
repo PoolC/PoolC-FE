@@ -3,15 +3,16 @@ import { Button, Drawer, Empty, Popover, Select, Spin, Tooltip, Typography } fro
 import { createStyles } from 'antd-style';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import CollectibleDetailModal, { type CollectibleDetail } from '~/components/my-page/CollectibleDetailModal/CollectibleDetailModal';
-import { SectionTabs } from '~/components/common/SectionTabs/SectionTabs';
-import { Block, WhiteBlock } from '~/styles/common/Block.styles';
 import { PageHeader } from '~/components/common/PageHeader/PageHeader';
 import { PageContent } from '~/components/common/PageLayout/PageLayout';
+import { WhiteBlock } from '~/styles/common/Block.styles';
 import { useMessage } from '~/hooks/useMessage';
 import * as gameAPI from '~/lib/api/gamification';
 import pokeballImage from '~/assets/images/pokeball.png';
 import masterBallImage from '~/assets/images/masterball.png';
 import { breakpoints, media } from '~/styles/responsive';
+import PokemonPageLayout from '~/components/pokemon/PokemonPageLayout';
+import { PokemonSectionTabs } from '~/components/pokemon/PokemonPageLayout';
 
 type Rarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
 
@@ -302,57 +303,57 @@ export default function MyPageCollectionPage() {
     </div>
   </div>;
 
+  const filterMenu = <div className={styles.filterPanel}>
+    <label>세대
+      <Select aria-label="세대 필터" value={generation} onChange={setGeneration} options={[{ value: 'ALL', label: '모든 세대' }, ...generations.map((value) => ({ value, label: `${value}세대` }))]} />
+    </label>
+    <label>등급
+      <Select aria-label="등급 필터" value={rarity} onChange={setRarity} options={[{ value: 'ALL', label: '모든 등급' }, ...Object.entries(rarityLabel).map(([value, label]) => ({ value, label }))]} />
+    </label>
+    {(generation !== 'ALL' || rarity !== 'ALL') && <Button type="link" onClick={() => { setGeneration('ALL'); setRarity('ALL'); }}>초기화</Button>}
+  </div>;
+
+  const drawTrigger = isMobileViewport
+    ? <Button className={styles.headerActionButton} type="primary" onClick={() => setDrawMenuOpen(true)}>뽑기</Button>
+    : <Popover trigger="click" placement="bottomRight" open={drawMenuOpen} onOpenChange={setDrawMenuOpen} content={drawMenu}><Button className={styles.headerActionButton} type="primary">뽑기</Button></Popover>;
+  const filterTrigger = <Popover trigger="click" placement="bottomRight" content={filterMenu}>
+    <Tooltip title="상세 필터">
+      <Button aria-label="상세 필터" icon={<FilterOutlined />} className={cx(styles.filterButton, { [styles.activeFilter]: generation !== 'ALL' || rarity !== 'ALL' })}>필터</Button>
+    </Tooltip>
+  </Popover>;
+
   return (
-    <Block>
+    <PokemonPageLayout>
       <WhiteBlock className={styles.whiteBlock}>
         <PageContent className={styles.content}>
           <PageHeader
             className={styles.collectionHeader}
             title={
               <span className={styles.catalogTitle}>
-                <span>도감</span>
+                <span>포켓몬</span>
                 <span className={styles.catalogMetrics}>
                   <span>{hasSummary ? <strong>{collectedCount} / {totalCatalogCount}종</strong> : <span className={styles.catalogMetricSkeleton} aria-label="도감 진행도 불러오는 중" />}</span>
                 </span>
               </span>
             }
-            actions={!isMobileViewport ? <Popover trigger="click" placement="bottomRight" open={drawMenuOpen} onOpenChange={setDrawMenuOpen} content={drawMenu}><Button className={styles.drawTrigger} type="primary">뽑기</Button></Popover> : undefined}
+            actions={drawTrigger}
           />
+          <PokemonSectionTabs />
 
           <Drawer closable={false} destroyOnClose placement="bottom" open={isMobileViewport && drawMenuOpen} onClose={() => setDrawMenuOpen(false)} height="auto" styles={{ header: { display: 'none' }, body: { paddingTop: 16, paddingRight: 20, paddingBottom: 'max(24px, env(safe-area-inset-bottom, 0px))', paddingLeft: 20 }, mask: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, width: '100vw', height: '100vh', minHeight: '100dvh', transform: 'translateZ(0)', background: 'rgba(34, 35, 35, 0.42)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' } }}>
             {drawMenu}
           </Drawer>
-          {!drawMenuOpen && <Button className={styles.mobileDrawTrigger} type="primary" onClick={() => setDrawMenuOpen(true)}>+ 포켓몬 뽑기</Button>}
-
           {!loading && collectedCount === 0 && <section className={styles.emptyGuide}>
             <strong>첫 포켓몬을 만나 보세요.</strong>
             <Typography.Text>이번 학기 인정 활동시간이 1시간 쌓이면 포켓볼 1개를 받고 도감을 시작할 수 있어요.</Typography.Text>
           </section>}
 
           <div className={styles.filters}>
-            <SectionTabs
-              className={styles.collectionTabs}
-              activeKey={ownership}
-              onChange={(value) => setOwnership(value as CollectionView)}
-              items={[{ key: 'ALL', label: '전체 도감' }, { key: 'OWNED', label: '획득 목록' }]}
-            />
-            <Popover
-              trigger="click"
-              placement="bottomLeft"
-              content={<div className={styles.filterPanel}>
-                <label>세대
-                  <Select aria-label="세대 필터" value={generation} onChange={setGeneration} options={[{ value: 'ALL', label: '모든 세대' }, ...generations.map((value) => ({ value, label: `${value}세대` }))]} />
-                </label>
-                <label>등급
-                  <Select aria-label="등급 필터" value={rarity} onChange={setRarity} options={[{ value: 'ALL', label: '모든 등급' }, ...Object.entries(rarityLabel).map(([value, label]) => ({ value, label }))]} />
-                </label>
-                {(generation !== 'ALL' || rarity !== 'ALL') && <Button type="link" onClick={() => { setGeneration('ALL'); setRarity('ALL'); }}>초기화</Button>}
-              </div>}
-            >
-              <Tooltip title="상세 필터">
-                <Button aria-label="상세 필터" icon={<FilterOutlined />} className={cx(styles.filterButton, { [styles.activeFilter]: generation !== 'ALL' || rarity !== 'ALL' })} />
-              </Tooltip>
-            </Popover>
+            <div className={styles.ownershipSwitch} role="group" aria-label="도감 표시">
+              <button type="button" aria-pressed={ownership === 'ALL'} className={ownership === 'ALL' ? styles.ownershipButtonActive : styles.ownershipButton} onClick={() => setOwnership('ALL')}>전체 도감</button>
+              <button type="button" aria-pressed={ownership === 'OWNED'} className={ownership === 'OWNED' ? styles.ownershipButtonActive : styles.ownershipButton} onClick={() => setOwnership('OWNED')}>획득 목록</button>
+            </div>
+            {filterTrigger}
           </div>
 
           {loading ? <Spin /> : visibleCollection.length === 0 ? <Empty description="표시할 도감이 없습니다." /> : (
@@ -393,7 +394,6 @@ export default function MyPageCollectionPage() {
           )}
           </section>
         </PageContent>
-      </WhiteBlock>
 
       <CollectibleDetailModal
         collectible={detailModal?.collectible ?? null}
@@ -406,19 +406,19 @@ export default function MyPageCollectionPage() {
         drawAgainDisabled={drawAgainShiny ? shinyDrawDisabled : !summary || drawing !== null || normalDrawUnavailable || ballCount < 1}
         remainingBallCount={drawAgainShiny ? masterBallCount : ballCount}
       />
-    </Block>
+      </WhiteBlock>
+    </PokemonPageLayout>
   );
 }
 
 const useStyles = createStyles(({ css }) => ({
-  whiteBlock: css`box-sizing:border-box; padding:30px 20px; align-items:center;`,
+  whiteBlock: css`box-sizing:border-box;padding:30px 20px;align-items:center;`,
   content: css`max-width:1180px; ${media.mobile}{padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px));}`,
-  collectionHeader: css`margin-bottom:18px; ${media.mobile}{gap:12px; margin-bottom:14px; > div:first-of-type{gap:4px;} h2{font-size:1.75rem;}}`,
-  catalogTitle: css`display:inline-flex; align-items:center; gap:18px; ${media.mobile}{flex-direction:column; gap:4px;}`,
-  catalogMetrics: css`display:inline-flex; align-items:center; color:#737c77; font-size:.82rem; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; > span{display:inline-flex; align-items:center;} strong{min-width:108px; color:#249b78; font-size:.9rem; text-align:center;} ${media.mobile}{strong{font-size:1rem;}}`,
-  catalogMetricSkeleton: css`display:inline-flex; width:108px; height:18px; border-radius:4px; background:#e7efed;`,
-  drawTrigger: css`min-height:36px; padding:0 14px; font-size:.8rem; font-weight:700; ${media.mobile}{min-height:40px;}`,
-  mobileDrawTrigger: css`display:none; ${media.mobile}{position:fixed; right:0; bottom:0; left:0; z-index:20; display:inline-flex; width:100%; min-height:calc(64px + env(safe-area-inset-bottom, 0px)); align-items:center; justify-content:center; padding:0 20px env(safe-area-inset-bottom, 0px); border-radius:0; background:#49bf9e; color:#fff; font-size:1rem; font-weight:800; &:hover,&:focus{background:#49bf9e !important; color:#fff !important;}}`,
+  collectionHeader: css`margin-bottom:18px;${media.mobile}{gap:12px;margin-bottom:14px;> div:first-of-type{gap:4px;}h2{font-size:1.75rem;}}`,
+  catalogTitle: css`display:inline-flex;align-items:center;gap:18px;${media.mobile}{flex-direction:column;gap:4px;}`,
+  catalogMetrics: css`display:inline-flex;align-items:center;color:#737c77;font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;> span{display:inline-flex;align-items:center;}strong{color:#249b78;font-size:.9rem;text-align:left;}${media.mobile}{strong{font-size:1rem;}}`,
+  catalogMetricSkeleton: css`display:inline-flex;width:58px;height:18px;border-radius:4px;background:#e7efed;`,
+  headerActionButton: css`&&{display:inline-flex;height:36px;min-height:36px;align-items:center;justify-content:center;padding:0 14px;border-radius:8px;font-size:.875rem;font-weight:700;}`,
   drawMenu: css`display:flex; width:248px; flex-direction:column; gap:8px; ${media.mobile}{width:100%;}`,
   drawMenuButton: css`display:flex; align-items:center; justify-content:flex-start; gap:7px; height:44px; padding:0 12px; font-weight:700; img{width:22px; height:22px; object-fit:contain;} span{margin-left:auto;}`,
   drawMenuShinyButton: css`display:flex; align-items:center; justify-content:flex-start; gap:7px; height:44px; padding:0 12px; border-color:#d9c7a0 !important; color:#8d6810 !important; font-weight:700; img{width:22px; height:22px; object-fit:contain;} span{margin-left:auto;}`,
@@ -426,11 +426,13 @@ const useStyles = createStyles(({ css }) => ({
   drawMenuExchangeButton: css`display:flex; width:100%; align-items:center; gap:5px; height:42px; padding:0 10px; border-color:#d9c7a0 !important; color:#765419 !important; strong{font-size:.76rem;} span{display:inline-flex; align-items:center; gap:2px; margin-left:auto; font-size:.74rem; font-weight:700;} img{width:18px; height:18px; object-fit:contain;}`,
   drawMenuDisabled: css`&&, &&:hover, &&:focus{border-color:#d9dddb !important; background:#eef0ef !important; color:#a0a6a3 !important; box-shadow:none !important; cursor:not-allowed;} && span, && strong{color:inherit !important;} && img{filter:grayscale(1); opacity:.45;}`,
   emptyGuide: css`display:flex; flex-direction:column; gap:4px; padding:14px 16px; margin:0 0 18px; border-left:3px solid #49bf9e; background:#f8fcfb; strong{color:#276f59;} .ant-typography{font-size:.82rem; color:#6e7772;}`,
-  filters: css`display:flex; align-items:center; gap:8px; margin-bottom:18px; border-bottom:1px solid rgba(76, 55, 34, .08); ${media.mobile}{min-height:44px; gap:12px;}`,
-  collectionTabs: css`width:auto; flex:none; min-width:0; .ant-tabs-nav{margin:0; border-bottom:0;} .ant-tabs-tab{padding:12px 0 14px;} ${media.mobile}{flex:1; .ant-tabs-nav-wrap{overflow:visible;} .ant-tabs-tab{display:flex; min-height:44px; align-items:center; padding:0 0 2px;}}`,
+  filters: css`display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:8px 10px;border:1px solid #e8eeeb;border-radius:10px;background:#f8faf9;`,
+  ownershipSwitch: css`display:inline-flex;min-width:0;align-items:center;gap:3px;padding:3px;border-radius:8px;background:#edf2f0;`,
+  ownershipButton: css`min-height:36px;padding:0 14px;border:1px solid transparent;border-radius:6px;background:transparent;color:#74685e;font-size:.82rem;font-weight:650;white-space:nowrap;cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease;&:hover{color:#3f604f;}&:focus-visible{outline:2px solid #49bf9e;outline-offset:1px;}${media.mobile}{padding:0 10px;font-size:.76rem;}`,
+  ownershipButtonActive: css`min-height:36px;padding:0 14px;border:1px solid #e2e9e6;border-radius:6px;background:#fff;color:#258b70;font-size:.82rem;font-weight:800;white-space:nowrap;box-shadow:0 1px 3px rgba(43,72,59,.1);cursor:pointer;&:focus-visible{outline:2px solid #49bf9e;outline-offset:1px;}${media.mobile}{padding:0 10px;font-size:.76rem;}`,
   filterPanel: css`display:flex; width:180px; flex-direction:column; gap:12px; label{display:flex; flex-direction:column; gap:5px; color:#69716d; font-size:.78rem; font-weight:700;} .ant-btn{align-self:flex-start; padding:0;}`,
-  filterButton: css`width:44px; height:44px; padding:0; flex:none;`,
-  activeFilter: css`border-color:#49bf9e !important; color:#249b78 !important;`,
+  filterButton: css`&&{display:inline-flex;min-width:88px;height:40px;align-items:center;justify-content:center;gap:7px;padding:0 13px;flex:none;border-radius:8px;color:#5e665f;font-size:.82rem;font-weight:700;}${media.mobile}{&&{min-width:76px;padding:0 10px;}}`,
+  activeFilter: css`border-color:#49bf9e !important;color:#249b78 !important;`,
   grid: css`display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:12px;`,
   card: css`position:relative; display:flex; min-height:172px; flex-direction:column; justify-content:space-between; padding:10px; border:1px solid #e2e5e4; border-radius:4px; background:#fff; transition:border-color .15s ease, box-shadow .15s ease; &:hover{border-color:#9edbc9; box-shadow:0 4px 12px rgba(39, 112, 88, .08);}`,
   unowned: css`background:#f6f7f7; img{filter:brightness(0) opacity(.22);}`,
