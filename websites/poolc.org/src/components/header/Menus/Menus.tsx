@@ -1,6 +1,7 @@
 import { Avatar, Button, Drawer, Dropdown, MenuProps } from 'antd';
 import { CloseOutlined, MoreOutlined } from '@ant-design/icons';
 import { createStyles } from 'antd-style';
+import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isAuthorizedRole } from '../../../lib/utils/checkRole';
 import ActionButton from '../../common/Buttons/ActionButton';
@@ -62,6 +63,9 @@ const Menus = ({
 }) => {
   const { styles } = useStyles();
   const location = useLocation();
+  const [showErrorPreview, setShowErrorPreview] = useState(false);
+
+  if (showErrorPreview) throw new Error('Navbar error preview');
 
   const links: {
     to: string;
@@ -136,6 +140,7 @@ const Menus = ({
             {link.content}
           </LinkButton>
         ))}
+        {import.meta.env.DEV && <Button type="text" onClick={() => setShowErrorPreview(true)} style={{ padding: '0 8px', color: colors.brown[0], fontSize: '.9rem', fontWeight: 700 }}>Error</Button>}
         {!isLogin && (
           <LinkButton className="right-menu" to="/register">
             Sign Up
