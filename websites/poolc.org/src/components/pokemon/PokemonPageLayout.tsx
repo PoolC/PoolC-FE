@@ -78,7 +78,15 @@ const useStyles = createStyles(({ css }) => ({
         box-shadow: none;
       }
 
-      &&:hover, &&:focus { background: #49bf9e !important; color: #fff !important; }
+      &&:hover:not(:disabled), &&:focus:not(:disabled) { background: #49bf9e !important; color: #fff !important; }
+
+      &&:disabled, &&[disabled], &&.ant-btn-disabled {
+        border-color: #dce2df !important;
+        background: #e8ecea !important;
+        color: #9aa39f !important;
+        box-shadow: none !important;
+        cursor: not-allowed;
+      }
     }
   `,
 }));
