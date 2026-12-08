@@ -406,7 +406,7 @@ export default function MyPageContainer() {
           <div>
             <Typography.Title id="my-collection-title" level={5} className={styles.collectionOverviewTitle}>도감</Typography.Title>
           </div>
-          <Link to={`/${MENU.MY_PAGE}/${MENU.MY_PAGE_COLLECTION}`} className={styles.collectionLink}>도감 보기 <ArrowRightOutlined /></Link>
+          <Link to={`/${MENU.POKEMON}/${MENU.POKEMON_COLLECTION}`} className={styles.collectionLink}>도감 보기 <ArrowRightOutlined /></Link>
         </div>
         <div className={styles.collectionOverviewBody}>
           <div className={styles.collectionStats}>

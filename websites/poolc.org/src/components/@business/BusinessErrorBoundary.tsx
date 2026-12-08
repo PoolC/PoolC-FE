@@ -10,6 +10,8 @@ export default class BusinessErrorBoundary extends React.Component<
   PropsWithChildren,
   { hasError: boolean }
 > {
+  private reloadAttemptResetTimer?: number;
+
   constructor(props: PropsWithChildren) {
     super(props);
     this.state = { hasError: false };
@@ -20,22 +22,43 @@ export default class BusinessErrorBoundary extends React.Component<
   }
 
   componentDidMount() {
-    if (!this.state.hasError) {
-      try {
-        window.sessionStorage.removeItem(ERROR_RELOAD_KEY);
-      } catch {
-        // Storage may be unavailable in restricted browser contexts.
-      }
+    if (this.state.hasError) return;
+
+    this.reloadAttemptResetTimer = window.setTimeout(() => {
+      if (!this.state.hasError) this.clearReloadAttempt();
+    }, 60_000);
+  }
+
+  componentDidUpdate() {
+    if (this.state.hasError && this.reloadAttemptResetTimer !== undefined) {
+      window.clearTimeout(this.reloadAttemptResetTimer);
+      this.reloadAttemptResetTimer = undefined;
     }
   }
 
-  componentDidCatch() {
+  componentWillUnmount() {
+    if (this.reloadAttemptResetTimer !== undefined) {
+      window.clearTimeout(this.reloadAttemptResetTimer);
+      this.reloadAttemptResetTimer = undefined;
+    }
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error('BusinessErrorBoundary caught a rendering error', error, info.componentStack);
     try {
       if (window.sessionStorage.getItem(ERROR_RELOAD_KEY) === '1') return;
       window.sessionStorage.setItem(ERROR_RELOAD_KEY, '1');
       window.location.reload();
     } catch {
       // Keep the error screen visible if the browser blocks storage or reload.
+    }
+  }
+
+  private clearReloadAttempt() {
+    try {
+      window.sessionStorage.removeItem(ERROR_RELOAD_KEY);
+    } catch {
+      // Storage may be unavailable in restricted browser contexts.
     }
   }
 

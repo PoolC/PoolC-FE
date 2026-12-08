@@ -28,7 +28,6 @@ const MENU = {
   MY_PAGE: 'my-page',
   MY_PAGE_MY_POSTS: 'my-posts',
   MY_PAGE_MY_SCRAPS: 'my-scraps',
-  MY_PAGE_COLLECTION: 'collection',
   MESSAGE: 'message',
   MESSAGE_FORM: 'form',
   ROOM_RESERVATION: 'room-reservation',

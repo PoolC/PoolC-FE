@@ -76,7 +76,7 @@ const PksPage = lazy(() => import('~/pages/pks/PksPage'));
 const MyPage = lazy(() => import('./pages/my-page/MyPage'));
 const MyPageMyPostsPage = lazy(() => import('./pages/my-page/MyPageMyPostsPage'));
 const MyPageMyScrapsPage = lazy(() => import('./pages/my-page/MyPageMyScrapsPage'));
-const MyPageCollectionPage = lazy(() => import('./pages/my-page/MyPageCollectionPage'));
+const PokemonCollectionPage = lazy(() => import('./pages/my-page/MyPageCollectionPage'));
 const PokemonAchievementsPage = lazy(() => import('./pages/pokemon/PokemonAchievementsPage'));
 const PokemonCardsPage = lazy(() => import('./pages/pokemon/PokemonCardsPage'));
 
@@ -121,7 +121,7 @@ function App() {
             <Route component={BoardDetailPage} path={`/${MENU.BOARD}/:id`} />
             <Route component={PksPage} path={`/${MENU.PKS}`} exact />
             <Route exact path={`/${MENU.POKEMON}`} render={() => <Redirect to={`/${MENU.POKEMON}/${MENU.POKEMON_ACHIEVEMENTS}`} />} />
-            <Route component={MyPageCollectionPage} path={`/${MENU.POKEMON}/${MENU.POKEMON_COLLECTION}`} exact />
+            <Route component={PokemonCollectionPage} path={`/${MENU.POKEMON}/${MENU.POKEMON_COLLECTION}`} exact />
             <Route component={PokemonAchievementsPage} path={`/${MENU.POKEMON}/${MENU.POKEMON_ACHIEVEMENTS}`} exact />
             <Route component={PokemonCardsPage} path={`/${MENU.POKEMON}/${MENU.POKEMON_CARDS}`} exact />
             <Route component={MessageAllListPage} path={`/${MENU.MESSAGE}`} exact />
@@ -130,7 +130,6 @@ function App() {
             <Route component={MyPage} path={`/${MENU.MY_PAGE}`} exact />
             <Route component={MyPageMyPostsPage} path={`/${MENU.MY_PAGE}/${MENU.MY_PAGE_MY_POSTS}`} />
             <Route component={MyPageMyScrapsPage} path={`/${MENU.MY_PAGE}/${MENU.MY_PAGE_MY_SCRAPS}`} />
-            <Route component={MyPageCollectionPage} path={`/${MENU.MY_PAGE}/${MENU.MY_PAGE_COLLECTION}`} />
             <Route component={SpaceReservationPage} path={`/${MENU.ROOM_RESERVATION}`} />
             <Route component={OfficialActivityCheckInPage} path="/official-activities/check-in/:token" exact />
             <Route component={NotFoundPage} path="/" />
