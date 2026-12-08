@@ -13,7 +13,7 @@ import cardPackImage from '~/assets/images/pokemon-card-back.jpg';
 import pokemonCardBackImage from '~/assets/images/pokemon-card-back.jpg';
 import { media } from '~/styles/responsive';
 import PokemonPageLayout from '~/components/pokemon/PokemonPageLayout';
-import { PokemonSectionTabs } from '~/components/pokemon/PokemonPageLayout';
+import { PokemonMobileActionButton, PokemonSectionTabs } from '~/components/pokemon/PokemonPageLayout';
 
 type PokemonCard = { cardId: string; name: string; imageUrl?: string; rarity?: string; category?: string; ownedCount: number };
 type PackResult = { cardPackBalance: number; cards: PokemonCard[] };
@@ -180,6 +180,7 @@ export default function PokemonCardsPage() {
       actions={dexAccess === 'COMPLETE' ? <Button className={styles.headerActionButton} type="primary" loading={opening} disabled={balance < 1 || loading} onClick={openPack}>열기</Button> : undefined}
     />
     <PokemonSectionTabs />
+    {dexAccess === 'COMPLETE' && <PokemonMobileActionButton loading={opening} disabled={balance < 1 || loading} onClick={openPack}>+ 카드팩 열기</PokemonMobileActionButton>}
     {dexAccess === 'COMPLETE' && !loading && catalogTotal > 0 && <div className={styles.filters}>
       <div className={styles.ownershipSwitch} role="group" aria-label="카드 표시">
         <button type="button" aria-pressed={!ownedOnly} className={!ownedOnly ? styles.ownershipButtonActive : styles.ownershipButton} onClick={() => { setOwnedOnly(false); resetScrollForFilter(); }}>전체 카드</button>
@@ -260,12 +261,12 @@ export default function PokemonCardsPage() {
 
 const useStyles = createStyles(({ css }) => ({
   whiteBlock: css`box-sizing:border-box;padding:60px 0;align-items:center;`,
-  content: css`max-width:1210px;`,
+  content: css`max-width:1210px;${media.mobile}{padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px));}`,
   collectionHeader: css`margin-bottom:18px;${media.mobile}{gap:12px;margin-bottom:14px;> div:first-of-type{gap:4px;}h2{font-size:1.75rem;}}`,
   catalogTitle: css`display:inline-flex;align-items:center;gap:18px;${media.mobile}{flex-direction:column;gap:4px;}`,
   catalogMetrics: css`display:inline-flex;align-items:center;color:#737c77;font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;> span{display:inline-flex;align-items:center;}strong{color:#249b78;font-size:.9rem;text-align:left;}${media.mobile}{strong{font-size:1rem;}}`,
   catalogMetricSkeleton: css`display:inline-flex;width:58px;height:18px;border-radius:4px;background:#e7efed;`,
-  headerActionButton: css`&&{display:inline-flex;height:36px;min-height:36px;align-items:center;justify-content:center;padding:0 14px;border-radius:8px;font-size:.875rem;font-weight:700;}`,
+  headerActionButton: css`&&{display:inline-flex;height:36px;min-height:36px;align-items:center;justify-content:center;padding:0 14px;border-radius:8px;font-size:.875rem;font-weight:700;}${media.mobile}{&&{display:none;}}`,
   filters: css`display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:8px 10px;border:1px solid #e8eeeb;border-radius:10px;background:#f8faf9;`,
   ownershipSwitch: css`display:inline-flex;min-width:0;align-items:center;gap:3px;padding:3px;border-radius:8px;background:#edf2f0;`,
   ownershipButton: css`min-height:36px;padding:0 14px;border:1px solid transparent;border-radius:6px;background:transparent;color:#74685e;font-size:.82rem;font-weight:650;white-space:nowrap;cursor:pointer;&:hover{color:#3f604f;}&:focus-visible{outline:2px solid #49bf9e;outline-offset:1px;}${media.mobile}{padding:0 10px;font-size:.76rem;}`,

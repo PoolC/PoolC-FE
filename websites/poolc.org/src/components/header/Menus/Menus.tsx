@@ -1,11 +1,12 @@
 import { Avatar, Button, Drawer, Dropdown, MenuProps } from 'antd';
-import { CloseOutlined, MoreOutlined } from '@ant-design/icons';
+import { CloseOutlined, LogoutOutlined, MoreOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
 import { createStyles } from 'antd-style';
 import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import { isAuthorizedRole } from '../../../lib/utils/checkRole';
 import ActionButton from '../../common/Buttons/ActionButton';
 import LinkButton from '../../common/Buttons/LinkButton';
-import { LeftHeaderMenu, MenuBlock, MobileAccountButton, MobileAccountMeta, MobileAccountMore, MobileDrawerCloseButton, MobileDrawerContent, MobileDrawerHeader, MobileGuestActions, MobileGuestSignInLink, MobileGuestSignUpLink, MobileNavigationLink, MobileNavigationList, RightHeaderMenu } from './Menus.styles';
+import { LeftHeaderMenu, MenuBlock, MobileAccountActionLink, MobileAccountActions, MobileAccountButton, MobileAccountMeta, MobileAccountMore, MobileAccountSection, MobileDrawerCloseButton, MobileDrawerContent, MobileDrawerHeader, MobileGuestActions, MobileGuestSignInLink, MobileGuestSignUpLink, MobileNavigationLink, MobileNavigationList, MobileSignOutButton, RightHeaderMenu } from './Menus.styles';
 import { MENU } from '~/constants/menus';
 import colors from '~/lib/styles/colors';
 import Notification from '../Notification/Notification';
@@ -46,22 +47,27 @@ const useStyles = createStyles(({ css }) => ({
 const Menus = ({
   menuVisible,
   isLogin,
+  isAdmin,
   name,
   role,
   onToggleMenu,
+  onLogout,
   dropDownItems,
   profileImageURL,
 }: {
   menuVisible: boolean;
   isLogin: boolean;
+  isAdmin: boolean;
   name: string;
   role: string | null;
   onToggleMenu: () => void;
+  onLogout: () => void;
   dropDownItems: MenuProps['items'];
   profileImageURL: string;
 }) => {
   const { styles } = useStyles();
   const location = useLocation();
+  const [accountActionsOpen, setAccountActionsOpen] = useState(false);
 
   const links: {
     to: string;
@@ -201,15 +207,29 @@ const Menus = ({
             ))}
           </MobileNavigationList>
           {isLogin && (
-            <Dropdown menu={{ items: dropDownItems }} placement="topRight" trigger={['click']}>
-              <MobileAccountButton type="button" aria-label="계정 메뉴 열기">
+            <MobileAccountSection aria-label="계정 메뉴">
+              <MobileAccountButton type="button" aria-label={accountActionsOpen ? '계정 메뉴 접기' : '계정 메뉴 열기'} aria-controls="mobile-account-actions" aria-expanded={accountActionsOpen} onClick={() => setAccountActionsOpen((open) => !open)}>
                 <Avatar src={profileImageURL} size={40} />
                 <MobileAccountMeta>
                   <strong>{name}</strong>
                 </MobileAccountMeta>
-                <MobileAccountMore><MoreOutlined /></MobileAccountMore>
+                <MobileAccountMore><MoreOutlined rotate={accountActionsOpen ? 90 : 0} /></MobileAccountMore>
               </MobileAccountButton>
-            </Dropdown>
+              {accountActionsOpen && <MobileAccountActions id="mobile-account-actions">
+                <MobileAccountActionLink to={`/${MENU.MY_PAGE}`} onClick={onToggleMenu}>
+                  <UserOutlined aria-hidden="true" />
+                  <span>My Page</span>
+                </MobileAccountActionLink>
+                {isAdmin && <MobileAccountActionLink to={`/${MENU.ADMIN}`} onClick={onToggleMenu}>
+                  <SettingOutlined aria-hidden="true" />
+                  <span>Admin</span>
+                </MobileAccountActionLink>}
+                <MobileSignOutButton type="button" onClick={onLogout}>
+                  <LogoutOutlined aria-hidden="true" />
+                  <span>Sign Out</span>
+                </MobileSignOutButton>
+              </MobileAccountActions>}
+            </MobileAccountSection>
           )}
         </MobileDrawerContent>
       </Drawer>

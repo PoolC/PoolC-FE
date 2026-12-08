@@ -135,32 +135,30 @@ export const MobileNavigationLink = styled(LinkButton)`
   }
 `;
 
+export const MobileAccountSection = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 0 max(24px, env(safe-area-inset-bottom, 0px));
+`;
+
 export const MobileAccountButton = styled.button`
   display: flex;
   width: 100%;
-  min-height: 72px;
+  min-height: 64px;
   align-items: center;
+  text-align: left;
   gap: 12px;
-  margin-top: auto;
-  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+  padding: 8px 4px;
   border: 0;
-  border-top: 1px solid #edf3f1;
-  border-radius: 0;
+  border-radius: 8px;
   background: transparent;
   color: ${colors.brown[1]};
   cursor: pointer;
-  text-decoration: none;
 
-  &:hover,
-  &:focus-visible {
-    color: ${colors.brown[1]};
-    text-decoration: none;
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${colors.mint[2]};
-    outline-offset: -2px;
-  }
+  &:hover { background: #f6fcfa; }
+  &:focus-visible { outline: 2px solid ${colors.mint[2]}; outline-offset: 2px; }
 `;
 
 export const MobileAccountMeta = styled.span`
@@ -178,10 +176,72 @@ export const MobileAccountMeta = styled.span`
   }
 `;
 
+export const MobileAccountActions = styled.nav`
+  display: grid;
+  gap: 8px;
+`;
+
 export const MobileAccountMore = styled.span`
   margin-left: auto;
   color: ${colors.brown[0]};
   font-size: 20px;
+`;
+
+export const MobileAccountActionLink = styled(LinkButton)`
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid #e5eeeb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: ${colors.brown[1]};
+  font-size: 1rem;
+  font-weight: 700;
+
+  .anticon {
+    color: ${colors.mint[2]};
+    font-size: 18px;
+  }
+
+  &:hover {
+    transform: none;
+    border-color: #b7e7d7;
+    background: #f6fcfa;
+    color: ${colors.brown[1]};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${colors.mint[2]};
+    outline-offset: 2px;
+  }
+`;
+
+export const MobileSignOutButton = styled.button`
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid #f0e4e2;
+  border-radius: 8px;
+  background: #fffafa;
+  color: #a84f48;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  .anticon { font-size: 18px; }
+
+  &:hover { border-color: #e7c5c1; background: #fff4f2; }
+  &:focus-visible { outline: 2px solid #c86b63; outline-offset: 2px; }
 `;
 
 export const MobileGuestActions = styled.div`

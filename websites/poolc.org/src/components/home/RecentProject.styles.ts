@@ -35,10 +35,13 @@ export const RecentProjectList = styled.ul`
   overflow: scroll;
   scrollbar-color: none;
   margin: 0;
-  padding: 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+  scroll-padding-inline: 20px;
   scroll-behavior: smooth;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+
   &::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Opera*/
   }
@@ -51,7 +54,7 @@ export const PrevButton = styled.a`
   align-items: center;
   position: absolute;
   top: 52%;
-  left: 3.5%;
+  left: 2%;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 2rem;
@@ -78,7 +81,7 @@ export const NextButton = styled.a`
   width: 2.5rem;
   height: 2.5rem;
   top: 52%;
-  right: 3.5%;
+  right: 2%;
   border-radius: 2rem;
   background-color: white;
   z-index: 10;
