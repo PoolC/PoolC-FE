@@ -67,6 +67,24 @@ export const MobileDrawerHeader = styled.div`
   font-weight: 800;
 `;
 
+export const MobileAccountBackButton = styled.button`
+  display: inline-flex;
+  min-width: 64px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: ${colors.brown[0]};
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible { outline: 2px solid ${colors.mint[2]}; outline-offset: 2px; }
+`;
+
 export const MobileDrawerContent = styled.div`
   display: flex;
   width: 100%;
@@ -143,6 +161,31 @@ export const MobileAccountSection = styled.section`
   padding: 16px 0 max(24px, env(safe-area-inset-bottom, 0px));
 `;
 
+export const MobileAccountScreen = styled.section`
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 0 max(24px, env(safe-area-inset-bottom, 0px));
+
+  ${media.mobile} { gap: 16px; }
+`;
+
+export const MobileAccountIdentity = styled.div`
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #e5eeeb;
+  border-radius: 10px;
+  background: #f6fcfa;
+  color: ${colors.brown[1]};
+
+  strong { font-size: 1.08rem; }
+`;
+
 export const MobileAccountButton = styled.button`
   display: flex;
   width: 100%;
@@ -190,7 +233,7 @@ export const MobileAccountMore = styled.span`
 export const MobileAccountActionLink = styled(LinkButton)`
   display: flex;
   width: 100%;
-  min-height: 52px;
+  min-height: 56px;
   align-items: center;
   justify-content: flex-start;
   gap: 12px;
@@ -224,7 +267,7 @@ export const MobileAccountActionLink = styled(LinkButton)`
 export const MobileSignOutButton = styled.button`
   display: flex;
   width: 100%;
-  min-height: 52px;
+  min-height: 56px;
   align-items: center;
   justify-content: flex-start;
   gap: 12px;
