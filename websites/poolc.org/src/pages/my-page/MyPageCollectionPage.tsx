@@ -63,6 +63,7 @@ type DrawResult = {
   shinySpriteUrl?: string;
   rarity: Rarity;
   shiny: boolean;
+  dailyDrawRewardClaimed?: boolean;
   drawnAt: string;
   ballBalances?: BallBalances;
   externalId?: number;
@@ -265,6 +266,9 @@ export default function MyPageCollectionPage() {
           ? (isNewVariant && current.normalCatalogCount === current.shinyCatalogCount + 1 ? 'COMPLETE' : current.shinyDrawStatus)
           : 'AVAILABLE',
       });
+      if (draw.dailyDrawRewardClaimed) {
+        message.success('오늘 포켓몬 만나기 보상 포켓볼 2개를 자동으로 받았습니다.');
+      }
       setCollection((current) => current.map((item) => item.collectibleId === draw.collectibleId
         ? draw.shiny
           ? { ...item, shinyOwned: true }
