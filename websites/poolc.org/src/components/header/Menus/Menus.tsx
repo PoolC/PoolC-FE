@@ -1,12 +1,12 @@
 import { Avatar, Button, Drawer, Dropdown, MenuProps } from 'antd';
-import { CloseOutlined, LogoutOutlined, MoreOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, CloseOutlined, LogoutOutlined, MoreOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
 import { createStyles } from 'antd-style';
 import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { isAuthorizedRole } from '../../../lib/utils/checkRole';
 import ActionButton from '../../common/Buttons/ActionButton';
 import LinkButton from '../../common/Buttons/LinkButton';
-import { LeftHeaderMenu, MenuBlock, MobileAccountActionLink, MobileAccountActions, MobileAccountButton, MobileAccountMeta, MobileAccountMore, MobileAccountSection, MobileDrawerCloseButton, MobileDrawerContent, MobileDrawerHeader, MobileGuestActions, MobileGuestSignInLink, MobileGuestSignUpLink, MobileNavigationLink, MobileNavigationList, MobileSignOutButton, RightHeaderMenu } from './Menus.styles';
+import { LeftHeaderMenu, MenuBlock, MobileAccountActionLink, MobileAccountActions, MobileAccountButton, MobileAccountIdentity, MobileAccountMeta, MobileAccountMore, MobileAccountSection, MobileAccountScreen, MobileAccountBackButton, MobileDrawerCloseButton, MobileDrawerContent, MobileDrawerHeader, MobileGuestActions, MobileGuestSignInLink, MobileGuestSignUpLink, MobileNavigationLink, MobileNavigationList, MobileSignOutButton, RightHeaderMenu } from './Menus.styles';
 import { MENU } from '~/constants/menus';
 import colors from '~/lib/styles/colors';
 import Notification from '../Notification/Notification';
@@ -68,6 +68,14 @@ const Menus = ({
   const { styles } = useStyles();
   const location = useLocation();
   const [accountActionsOpen, setAccountActionsOpen] = useState(false);
+  const closeMobileMenu = () => {
+    setAccountActionsOpen(false);
+    onToggleMenu();
+  };
+  const handleMobileLogout = () => {
+    setAccountActionsOpen(false);
+    onLogout();
+  };
 
   const links: {
     to: string;
@@ -179,57 +187,67 @@ const Menus = ({
         open={menuVisible}
         placement="right"
         width="86vw"
-        onClose={onToggleMenu}
+        onClose={closeMobileMenu}
       >
         <MobileDrawerContent>
           <MobileDrawerHeader>
-            <span>메뉴</span>
-            <MobileDrawerCloseButton type="button" aria-label="메뉴 닫기" onClick={onToggleMenu}>
+            {accountActionsOpen ? <MobileAccountBackButton type="button" onClick={() => setAccountActionsOpen(false)}><ArrowLeftOutlined aria-hidden="true" /> 메뉴</MobileAccountBackButton> : <span>메뉴</span>}
+            {accountActionsOpen && <span>계정</span>}
+            <MobileDrawerCloseButton type="button" aria-label="메뉴 닫기" onClick={closeMobileMenu}>
               <CloseOutlined />
             </MobileDrawerCloseButton>
           </MobileDrawerHeader>
-          {!isLogin && (
-            <MobileGuestActions>
-              <MobileGuestSignInLink to={`/${MENU.SIGNIN}`} onClick={onToggleMenu}>로그인</MobileGuestSignInLink>
-              <MobileGuestSignUpLink to={`/${MENU.SIGNUP}`} onClick={onToggleMenu}>회원가입</MobileGuestSignUpLink>
-            </MobileGuestActions>
-          )}
-          <MobileNavigationList aria-label="주요 메뉴">
-            {visibleLinks.map((link) => (
-              <MobileNavigationLink
-                to={link.to}
-                key={link.content}
-                data-active={isActiveLink(link.to)}
-                onClick={onToggleMenu}
-              >
-                {link.content}
-              </MobileNavigationLink>
-            ))}
-          </MobileNavigationList>
-          {isLogin && (
-            <MobileAccountSection aria-label="계정 메뉴">
-              <MobileAccountButton type="button" aria-label={accountActionsOpen ? '계정 메뉴 접기' : '계정 메뉴 열기'} aria-controls="mobile-account-actions" aria-expanded={accountActionsOpen} onClick={() => setAccountActionsOpen((open) => !open)}>
-                <Avatar src={profileImageURL} size={40} />
-                <MobileAccountMeta>
-                  <strong>{name}</strong>
-                </MobileAccountMeta>
-                <MobileAccountMore><MoreOutlined rotate={accountActionsOpen ? 90 : 0} /></MobileAccountMore>
-              </MobileAccountButton>
-              {accountActionsOpen && <MobileAccountActions id="mobile-account-actions">
-                <MobileAccountActionLink to={`/${MENU.MY_PAGE}`} onClick={onToggleMenu}>
+          {accountActionsOpen ? (
+            <MobileAccountScreen>
+              <MobileAccountIdentity>
+                <Avatar src={profileImageURL} size={52} />
+                <MobileAccountMeta><strong>{name}</strong></MobileAccountMeta>
+              </MobileAccountIdentity>
+              <MobileAccountActions aria-label="계정 메뉴">
+                <MobileAccountActionLink to={`/${MENU.MY_PAGE}`} onClick={closeMobileMenu}>
                   <UserOutlined aria-hidden="true" />
                   <span>My Page</span>
                 </MobileAccountActionLink>
-                {isAdmin && <MobileAccountActionLink to={`/${MENU.ADMIN}`} onClick={onToggleMenu}>
+                {isAdmin && <MobileAccountActionLink to={`/${MENU.ADMIN}`} onClick={closeMobileMenu}>
                   <SettingOutlined aria-hidden="true" />
                   <span>Admin</span>
                 </MobileAccountActionLink>}
-                <MobileSignOutButton type="button" onClick={onLogout}>
+                <MobileSignOutButton type="button" onClick={handleMobileLogout}>
                   <LogoutOutlined aria-hidden="true" />
                   <span>Sign Out</span>
                 </MobileSignOutButton>
-              </MobileAccountActions>}
-            </MobileAccountSection>
+              </MobileAccountActions>
+            </MobileAccountScreen>
+          ) : (
+            <>
+              {!isLogin && (
+                <MobileGuestActions>
+                  <MobileGuestSignInLink to={`/${MENU.SIGNIN}`} onClick={closeMobileMenu}>로그인</MobileGuestSignInLink>
+                  <MobileGuestSignUpLink to={`/${MENU.SIGNUP}`} onClick={closeMobileMenu}>회원가입</MobileGuestSignUpLink>
+                </MobileGuestActions>
+              )}
+              <MobileNavigationList aria-label="주요 메뉴">
+                {visibleLinks.map((link) => (
+                  <MobileNavigationLink
+                    to={link.to}
+                    key={link.content}
+                    data-active={isActiveLink(link.to)}
+                    onClick={closeMobileMenu}
+                  >
+                    {link.content}
+                  </MobileNavigationLink>
+                ))}
+              </MobileNavigationList>
+              {isLogin && (
+                <MobileAccountSection aria-label="계정 메뉴">
+                  <MobileAccountButton type="button" aria-label="계정 메뉴 열기" aria-expanded={false} onClick={() => setAccountActionsOpen(true)}>
+                    <Avatar src={profileImageURL} size={40} />
+                    <MobileAccountMeta><strong>{name}</strong></MobileAccountMeta>
+                    <MobileAccountMore><MoreOutlined /></MobileAccountMore>
+                  </MobileAccountButton>
+                </MobileAccountSection>
+              )}
+            </>
           )}
         </MobileDrawerContent>
       </Drawer>
