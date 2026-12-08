@@ -293,6 +293,11 @@ export default function MyPageContainer() {
   const totalCatalogCount = gameSummary?.totalCatalogCount ?? 0;
   const pokemonDexComplete = totalCatalogCount > 0 && collectedCount >= totalCatalogCount;
   const cardDexLocked = gameSummary !== null && !pokemonDexComplete;
+  const cardCollectionComplete = Boolean(
+    cardCollectionSummary
+      && cardCollectionSummary.catalogTotal > 0
+      && cardCollectionSummary.ownedTotal >= cardCollectionSummary.catalogTotal,
+  );
   return (
     <Space direction="vertical" className={cx(styles.fullWidth, styles.pageContent)} size={32}>
       <section className={styles.profileHeader} aria-labelledby="my-profile-title">
@@ -419,7 +424,7 @@ export default function MyPageContainer() {
               <img className={cx(styles.collectionStatVisual, styles.collectionStatVisualPack)} src={cardPackImage} alt="포켓몬 카드" />
               {cardDexLocked && <LockOutlined className={styles.collectionStatLockIcon} aria-label="잠금" />}
               <strong>{cardDexLocked ? '잠김' : cardCollectionSummary ? `${cardCollectionSummary.ownedTotal.toLocaleString()} / ${cardCollectionSummary.catalogTotal.toLocaleString()}장` : '—'}</strong>
-              <Typography.Text>포켓몬 카드 도감</Typography.Text>
+              <Typography.Text>{cardCollectionComplete ? '카드 완성' : '카드'}</Typography.Text>
             </div>
             <div className={styles.collectionStat}>
               <img className={cx(styles.collectionStatVisual, styles.collectionStatVisualPokeball)} src={pokeballImage} alt="일반 포켓볼" />
