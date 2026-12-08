@@ -12,7 +12,7 @@ import pokeballImage from '~/assets/images/pokeball.png';
 import masterBallImage from '~/assets/images/masterball.png';
 import { breakpoints, media } from '~/styles/responsive';
 import PokemonPageLayout from '~/components/pokemon/PokemonPageLayout';
-import { PokemonSectionTabs } from '~/components/pokemon/PokemonPageLayout';
+import { PokemonMobileActionButton, PokemonSectionTabs } from '~/components/pokemon/PokemonPageLayout';
 
 type Rarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
 
@@ -63,7 +63,6 @@ type DrawResult = {
   shinySpriteUrl?: string;
   rarity: Rarity;
   shiny: boolean;
-  dailyDrawRewardClaimed?: boolean;
   drawnAt: string;
   ballBalances?: BallBalances;
   externalId?: number;
@@ -266,9 +265,6 @@ export default function MyPageCollectionPage() {
           ? (isNewVariant && current.normalCatalogCount === current.shinyCatalogCount + 1 ? 'COMPLETE' : current.shinyDrawStatus)
           : 'AVAILABLE',
       });
-      if (draw.dailyDrawRewardClaimed) {
-        message.success('오늘 포켓몬 만나기 보상 포켓볼 2개를 자동으로 받았습니다.');
-      }
       setCollection((current) => current.map((item) => item.collectibleId === draw.collectibleId
         ? draw.shiny
           ? { ...item, shinyOwned: true }
@@ -318,7 +314,7 @@ export default function MyPageCollectionPage() {
   </div>;
 
   const drawTrigger = isMobileViewport
-    ? <Button className={styles.headerActionButton} type="primary" onClick={() => setDrawMenuOpen(true)}>뽑기</Button>
+    ? undefined
     : <Popover trigger="click" placement="bottomRight" open={drawMenuOpen} onOpenChange={setDrawMenuOpen} content={drawMenu}><Button className={styles.headerActionButton} type="primary">뽑기</Button></Popover>;
   const filterTrigger = <Popover trigger="click" placement="bottomRight" content={filterMenu}>
     <Tooltip title="상세 필터">
@@ -347,6 +343,7 @@ export default function MyPageCollectionPage() {
           <Drawer closable={false} destroyOnClose placement="bottom" open={isMobileViewport && drawMenuOpen} onClose={() => setDrawMenuOpen(false)} height="auto" styles={{ header: { display: 'none' }, body: { paddingTop: 16, paddingRight: 20, paddingBottom: 'max(24px, env(safe-area-inset-bottom, 0px))', paddingLeft: 20 }, mask: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, width: '100vw', height: '100vh', minHeight: '100dvh', transform: 'translateZ(0)', background: 'rgba(34, 35, 35, 0.42)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' } }}>
             {drawMenu}
           </Drawer>
+          {isMobileViewport && !drawMenuOpen && <PokemonMobileActionButton onClick={() => setDrawMenuOpen(true)}>+ 포켓몬 뽑기</PokemonMobileActionButton>}
           {!loading && collectedCount === 0 && <section className={styles.emptyGuide}>
             <strong>첫 포켓몬을 만나 보세요.</strong>
             <Typography.Text>이번 학기 인정 활동시간이 1시간 쌓이면 포켓볼 1개를 받고 도감을 시작할 수 있어요.</Typography.Text>

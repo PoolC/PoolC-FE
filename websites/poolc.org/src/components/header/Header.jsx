@@ -111,7 +111,7 @@ const Header = ({ member, onLogout }) => {
           </BarsIcon>
         </HeaderIconBox>
       </HeaderIcons>
-      <Menus menuVisible={menuVisible} onToggleMenu={onToggleMenu} isLogin={isLogin} name={name} role={role} isAdmin={isAdmin} dropDownItems={dropDownItems} profileImageURL={profileImageURL} />
+      <Menus menuVisible={menuVisible} onToggleMenu={onToggleMenu} onLogout={handleLogout} isLogin={isLogin} name={name} role={role} isAdmin={isAdmin} dropDownItems={dropDownItems} profileImageURL={profileImageURL} />
     </HeaderBlock>
   );
 };

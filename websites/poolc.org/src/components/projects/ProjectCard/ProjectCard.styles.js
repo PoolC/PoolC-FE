@@ -76,6 +76,7 @@ export const ThumbnailContainer = styled.div`
   border-radius: 8px;
 
   [data-variant='home'] & {
+    align-self: center;
     width: 240px;
     height: 120px;
     aspect-ratio: auto;
@@ -113,7 +114,8 @@ export const TextContent = styled.div`
   padding-top: 10px;
 
   [data-variant='home'] & {
-    width: 230px;
+    align-self: center;
+    width: 240px;
     height: 110px;
     flex: 0 0 auto;
     padding-top: 8px;
@@ -181,7 +183,7 @@ export const ProjectGenre = styled.p`
   }
 
   [data-variant='home'] & {
-    width: 230px;
+    width: 240px;
     min-height: 18px;
     margin: 0 0 4px;
     font-size: 0.8rem;
@@ -216,7 +218,7 @@ export const ProjectDescription = styled.p`
   -webkit-line-clamp: 2;
 
   [data-variant='home'] & {
-    width: 230px;
+    width: 240px;
     margin: 0;
     font-size: 0.7rem;
     line-height: 1rem;

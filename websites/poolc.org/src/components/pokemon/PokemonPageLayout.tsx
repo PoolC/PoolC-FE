@@ -1,9 +1,11 @@
 import { createStyles } from 'antd-style';
+import { Button } from 'antd';
 import { ReactNode } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { SectionTabs } from '~/components/common/SectionTabs/SectionTabs';
 import { Block } from '~/styles/common/Block.styles';
 import { MENU } from '~/constants/menus';
+import { media } from '~/styles/responsive';
 
 const sections = [
   { key: MENU.POKEMON_ACHIEVEMENTS, label: '퀘스트' },
@@ -13,6 +15,22 @@ const sections = [
 
 export default function PokemonPageLayout({ children }: { children: ReactNode }) {
   return <Block>{children}</Block>;
+}
+
+export function PokemonMobileActionButton({
+  children,
+  disabled,
+  loading,
+  onClick,
+}: {
+  children: ReactNode;
+  disabled?: boolean;
+  loading?: boolean;
+  onClick: () => void;
+}) {
+  const { styles } = useStyles();
+
+  return <Button className={styles.mobileActionButton} type="primary" disabled={disabled} loading={loading} onClick={onClick}>{children}</Button>;
 }
 
 export function PokemonSectionTabs() {
@@ -35,4 +53,32 @@ export function PokemonSectionTabs() {
 
 const useStyles = createStyles(({ css }) => ({
   navigation: css`width:100%;margin:0 0 8px;.ant-tabs-nav{margin-bottom:8px;}`,
+  mobileActionButton: css`
+    display: none;
+
+    ${media.mobile} {
+      && {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 20;
+        display: inline-flex;
+        width: 100%;
+        min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+        align-items: center;
+        justify-content: center;
+        padding: 0 20px env(safe-area-inset-bottom, 0px);
+        border: 0;
+        border-radius: 0;
+        background: #49bf9e;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 800;
+        box-shadow: none;
+      }
+
+      &&:hover, &&:focus { background: #49bf9e !important; color: #fff !important; }
+    }
+  `,
 }));
