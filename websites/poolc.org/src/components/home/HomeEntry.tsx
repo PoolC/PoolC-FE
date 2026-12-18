@@ -6,7 +6,6 @@ import { useAppSelector } from '~/hooks/useAppSelector';
 import { PoolcControllerService, ProjectControllerService, queryKey, useAppSuspenseQueries, type GetActivitiesResponse } from '~/lib/api-v2';
 import * as activityAPI from '~/lib/api/activity';
 import ApplyBanner from '~/components/home/ApplyBanner';
-import RoomOccupancy from '~/components/home/RoomOccupancy';
 
 const RECENT_PROJECT_CATEGORIES = ['WEB_APP', 'GAME', 'OTHER'] as const;
 
@@ -37,7 +36,9 @@ export default function HomeEntry() {
         queryKey: ['home.recentSeminars'],
         queryFn: async () => {
           const response = await activityAPI.getActivities();
-          return ((response.data.data ?? []) as GetActivitiesResponse[]).filter((activity) => activity.seminar).slice(0, 5);
+          return ((response.data.data ?? []) as GetActivitiesResponse[])
+            .filter((activity) => activity.seminar)
+            .slice(0, 5);
         },
       },
     ],
@@ -55,7 +56,6 @@ export default function HomeEntry() {
     <div className={styles.block}>
       <Carousel />
       {Boolean(!isHideApplyBanner) && <ApplyBanner />}
-      <RoomOccupancy />
       <RecentSeminars seminars={recentSeminars} />
       <RecentProject projects={recentProjects} />
     </div>
