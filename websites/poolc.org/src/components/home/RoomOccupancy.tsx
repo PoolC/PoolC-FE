@@ -66,6 +66,8 @@ export default function RoomOccupancy() {
     queryFn: ({ signal }) => getOccupancy(signal),
     refetchInterval: 60_000,
     staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     retry: false,
   });
 
